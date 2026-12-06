@@ -4,7 +4,7 @@
     margin: 0 auto;
     width: 100%;
     max-width: 1280px;
-    padding: 8px 20px;
+    padding: 12px 16px 4px;
     box-sizing: border-box;
     position: relative;
     z-index: 100;
@@ -16,13 +16,12 @@
     width: 100%;
     border: 1px solid #e2e8f0;
     border-radius: 12px;
-    padding: 8px 20px;
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    padding: 11px 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
     background-color: white;
     transition: all 0.3s ease;
     position: relative;
-    /* Stable height for desktop */
-    min-height: 56px;
+    min-height: 54px;
     justify-content: center;
 }
 
@@ -45,10 +44,10 @@
 
 .header-logo a {
     text-decoration: none;
-    font-size: 1.5rem;
+    font-size: 22px;
+    line-height: 1.2;
     font-weight: 700;
-    color: #1e293b;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.09em;
     transition: all 0.2s;
     white-space: nowrap;
     color: #FE3365;

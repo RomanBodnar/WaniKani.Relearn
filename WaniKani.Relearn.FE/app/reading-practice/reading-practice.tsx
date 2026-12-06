@@ -17,8 +17,8 @@ import "./reading-practice.css";
 
 export function meta() {
   return [
-    { title: "Reading Practice | BonPom" },
-    { name: "description", content: "Practice reading Japanese sentences from WaniKani vocabulary" },
+    { title: "Reading Practice | bonpom" },
+    { name: "description", content: "Practice reading real Japanese sentences with instant kana readings and definitions." },
   ];
 }
 
@@ -49,11 +49,19 @@ export default function ReadingPractice({ loaderData: initialData }: Route.Compo
   const rootData = useRouteLoaderData("root") as { isLoggedIn: boolean } | undefined;
   const isLoggedIn = rootData?.isLoggedIn || false;
 
-  const [selectedRange, setSelectedRange] = useState<LevelRange>(null);
   const [bookmark, setBookmark] = useState<ReadingBookmark | null>(null);
   const [hasResumed, setHasResumed] = useState(false);
   const [focusModeIndex, setFocusModeIndex] = useState<number | null>(null);
   const [searchParams, setSearchParams] = useSearchParams();
+
+  const selectedRange: LevelRange = useMemo(() => {
+    const min = searchParams.get("minLevel");
+    const max = searchParams.get("maxLevel");
+    if (!min || !max) return null;
+    const minNum = parseInt(min, 10);
+    const maxNum = parseInt(max, 10);
+    return Number.isFinite(minNum) && Number.isFinite(maxNum) ? [minNum, maxNum] : null;
+  }, [searchParams]);
 
   const statusFilter = (searchParams.get("status") as SentenceStatusFilter) || "unpracticed";
 
@@ -62,6 +70,24 @@ export default function ReadingPractice({ loaderData: initialData }: Route.Compo
     maxLevel: selectedRange?.[1],
     status: statusFilter
   }), [selectedRange, statusFilter]);
+
+  const handleRangeChange = useCallback((range: LevelRange) => {
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (range) {
+          next.set("minLevel", String(range[0]));
+          next.set("maxLevel", String(range[1]));
+        } else {
+          next.delete("minLevel");
+          next.delete("maxLevel");
+        }
+        next.delete("page");
+        return next;
+      },
+      { replace: false }
+    );
+  }, [setSearchParams]);
 
   // Sync page changes to the URL search param
   const syncPage = useCallback((newPage: number) => {
@@ -96,7 +122,7 @@ export default function ReadingPractice({ loaderData: initialData }: Route.Compo
   };
 
   const {
-    sentences, page, totalPages, totalCount, isLoading, goToPage, togglePracticed
+    sentences, page, totalPages, totalCount, isLoading, goToPage, resumeToPage, togglePracticed
   } = useReadingSentences(initialData, filters, syncPage);
 
   // Load bookmark on mount
@@ -129,14 +155,31 @@ export default function ReadingPractice({ loaderData: initialData }: Route.Compo
   const handleResume = useCallback(async () => {
     if (!bookmark) return;
 
-    if (bookmark.minLevel !== undefined || bookmark.maxLevel !== undefined) {
-      const range: LevelRange = (bookmark.minLevel && bookmark.maxLevel)
-        ? [bookmark.minLevel, bookmark.maxLevel]
-        : null;
-      setSelectedRange(range);
-    }
+    const resumeMin = bookmark.minLevel ?? undefined;
+    const resumeMax = bookmark.maxLevel ?? undefined;
+    const targetPage = Math.max(1, bookmark.page);
 
-    await goToPage(bookmark.page);
+    setSearchParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (resumeMin !== undefined && resumeMax !== undefined) {
+          next.set("minLevel", String(resumeMin));
+          next.set("maxLevel", String(resumeMax));
+        } else {
+          next.delete("minLevel");
+          next.delete("maxLevel");
+        }
+        if (targetPage <= 1) {
+          next.delete("page");
+        } else {
+          next.set("page", String(targetPage));
+        }
+        return next;
+      },
+      { replace: false }
+    );
+
+    await resumeToPage(targetPage, resumeMin, resumeMax);
     setHasResumed(true);
     setBookmark(null);
 
@@ -148,7 +191,7 @@ export default function ReadingPractice({ loaderData: initialData }: Route.Compo
         setTimeout(() => { el.style.boxShadow = ""; }, 2000);
       }
     }, 300);
-  }, [bookmark, goToPage]);
+  }, [bookmark, resumeToPage, setSearchParams]);
 
   const handleDismissBookmark = () => {
     clearBookmarkAsync(isLoggedIn);
@@ -187,7 +230,7 @@ export default function ReadingPractice({ loaderData: initialData }: Route.Compo
       <div className="reading-practice-header">
         <h1 className="reading-practice-title">Reading Practice</h1>
         <p className="reading-practice-subtitle">
-          Translate Japanese sentences from WaniKani vocabulary context sentences.
+          Translate real Japanese sentences and tap any word for instant readings and definitions.
         </p>
       </div>
 
@@ -198,7 +241,7 @@ export default function ReadingPractice({ loaderData: initialData }: Route.Compo
             <span className="resume-banner-title">📖 Continue where you left off?</span>
             <span className="resume-banner-detail">
               Page {bookmark.page}, sentence #{bookmark.sentenceIndex + 1}
-              {bookmark.minLevel !== undefined && ` · Levels ${bookmark.minLevel}–${bookmark.maxLevel}`}
+              {bookmark.minLevel !== undefined && ` · Stages ${bookmark.minLevel}–${bookmark.maxLevel}`}
               {" · "}
               {new Date(bookmark.timestamp).toLocaleDateString()}
             </span>
@@ -218,7 +261,7 @@ export default function ReadingPractice({ loaderData: initialData }: Route.Compo
       <div className="reading-practice-controls">
         <LevelFilter
           selectedRange={selectedRange}
-          onRangeChange={setSelectedRange}
+          onRangeChange={handleRangeChange}
           variant="reading"
           headerExtra={
             <div className="status-filter-tabs" role="tablist" aria-label="Sentence practice filter">
@@ -255,7 +298,7 @@ export default function ReadingPractice({ loaderData: initialData }: Route.Compo
 
         <div className="reading-practice-legend">
           <span className="reading-legend-hint">
-            💡 Click any underlined word or tag to view morpheme breakdown & definitions
+            💡 Click any underlined word or badge to view readings &amp; definitions
           </span>
           <div className="reading-legend-tags">
             <span className="reading-legend-tag vocab">

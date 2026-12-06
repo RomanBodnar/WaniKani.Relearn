@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useBookmarks } from "~/hooks/useBookmarks";
 import { loadBookmarkAsync } from "~/hooks/useReadingSentences";
 import type { ReadingBookmark } from "~/types/reading";
@@ -8,6 +8,11 @@ import PracticeCarousel from "../PracticeCarousel";
 import { ToggleSwitch } from "../ToggleSwitch";
 
 export const HomeDivider = () => <hr className="home-divider" />;
+
+const isVocabObject = (obj?: string) => {
+  const lower = obj?.toLowerCase();
+  return lower === "vocabulary" || lower === "kana_vocabulary";
+};
 
 export const ReadingHeroHeader = () => {
   const handleScrollToDemo = (e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -21,20 +26,19 @@ export const ReadingHeroHeader = () => {
   return (
     <section className="home-hero-section">
       <h1 className="home-hero-headline">
-        Practice Japanese with <br />
-        <span className="text-gradient">Grammar, Reading & Kanji</span>
+        Read Real Japanese. <br />
+        <span className="text-gradient">Drill Verbs &amp; Build Vocabulary</span>
       </h1>
       <p className="home-hero-subtext">
-        Interactive verb conjugation & Te-form practice, real sentence reading with instant word breakdowns, and comprehensive WaniKani vocabulary decks.
+        Practice with 16,000+ graded sentences, tap any word for instant readings and meanings, and master verb endings with rule feedback.
       </p>
       <div className="home-hero-actions">
-        <Link to="/grammar" className="btn-hero-primary">
-          Start Practicing
+        <Link to="/reading-practice" className="btn-hero-primary">
+          <span>Start Practicing</span>
           <span className="btn-hero-arrow" aria-hidden="true">→</span>
         </Link>
         <a href="#demo-sentence-section" onClick={handleScrollToDemo} className="btn-hero-secondary">
-          <span className="btn-icon">✨</span>
-          Try Live Demo
+          <span>Try Live Demo</span>
           <span className="btn-hero-arrow-down" aria-hidden="true">↓</span>
         </a>
       </div>
@@ -47,10 +51,8 @@ export const HomeUserDashboard = () => {
   const [readingBookmark, setReadingBookmark] = useState<ReadingBookmark | null>(null);
 
   useEffect(() => {
-    if (!isLoggedIn) return;
-
     let isMounted = true;
-    loadBookmarkAsync(true)
+    loadBookmarkAsync(isLoggedIn)
       .then((b) => {
         if (isMounted) {
           setReadingBookmark(b);
@@ -63,13 +65,11 @@ export const HomeUserDashboard = () => {
     };
   }, [isLoggedIn]);
 
-  if (!isLoggedIn) return null;
+  if (!isLoggedIn && !readingBookmark) return null;
 
   const radicalCount = bookmarks.filter((b) => b.Object?.toLowerCase() === "radical").length;
   const kanjiCount = bookmarks.filter((b) => b.Object?.toLowerCase() === "kanji").length;
-  const vocabCount = bookmarks.filter(
-    (b) => b.Object?.toLowerCase() === "vocabulary" || b.Object?.toLowerCase() === "kanavocabulary"
-  ).length;
+  const vocabCount = bookmarks.filter((b) => isVocabObject(b.Object)).length;
 
   const handleScrollToMyBox = (e: React.MouseEvent<HTMLAnchorElement>) => {
     const deckEl = document.getElementById("home-my-box-deck");
@@ -91,42 +91,61 @@ export const HomeUserDashboard = () => {
       }`
     : "";
 
+  if (!isLoggedIn && readingBookmark) {
+    const stageLabel =
+      readingBookmark.minLevel && readingBookmark.maxLevel
+        ? `Stages ${readingBookmark.minLevel}–${readingBookmark.maxLevel}`
+        : "All Stages";
+
+    return (
+      <section className="home-dashboard-section">
+        <div className="home-resume-strip">
+          <div className="home-resume-strip-info">
+            <span className="dashboard-card-tag tag-reading">Resume</span>
+            <strong className="home-resume-strip-title">Continue your reading session</strong>
+            <span className="home-resume-strip-meta">{stageLabel}</span>
+          </div>
+          <Link
+            to={`/reading-practice${readingParams}`}
+            className="dashboard-action-btn btn-reading-action"
+          >
+            <span>Continue</span>
+            <span className="btn-arrow" aria-hidden="true">→</span>
+          </Link>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="home-dashboard-section">
       <div className="home-dashboard-grid">
-        {/* Card 1: Resume Reading */}
+        {/* Card 1: Continue Reading */}
         <div className="home-dashboard-card card-resume-reading">
           <div className="dashboard-card-top">
-            <span className="dashboard-card-icon">📖</span>
-            <span className="dashboard-card-tag tag-reading">Reading Practice</span>
+            <span className="dashboard-card-tag tag-reading">Reading</span>
           </div>
 
           <div className="dashboard-card-body">
-            <h3 className="dashboard-card-title">
-              {readingBookmark ? "Resume Reading" : "Start Reading"}
-            </h3>
+            <h2 className="dashboard-card-title">
+              {readingBookmark ? "Continue Reading" : "Start Reading"}
+            </h2>
             {readingBookmark ? (
               <div className="dashboard-reading-meta">
-                <span className="reading-meta-badge badge-page">Page {readingBookmark.page}</span>
                 {readingBookmark.minLevel && readingBookmark.maxLevel ? (
                   <span className="reading-meta-badge badge-levels">
-                    Levels {readingBookmark.minLevel}–{readingBookmark.maxLevel}
+                    Stages {readingBookmark.minLevel}–{readingBookmark.maxLevel}
                   </span>
                 ) : (
-                  <span className="reading-meta-badge badge-levels">All Levels</span>
+                  <span className="reading-meta-badge badge-levels">All Stages</span>
                 )}
-                {readingBookmark.sentenceIndex !== undefined && (
-                  <span className="reading-meta-badge badge-sentence">
-                    Sentence #{readingBookmark.sentenceIndex + 1}
-                  </span>
-                )}
+                <span className="reading-meta-badge badge-page">Saved Spot</span>
               </div>
-            ) : null}
-            <p className="dashboard-card-desc">
-              {readingBookmark
-                ? "Pick up right where you left off in your authentic sentence reading practice."
-                : "Pick up authentic Japanese sentences with instant furigana breakdowns."}
-            </p>
+            ) : (
+              <p className="dashboard-card-desc">
+                Practice natural Japanese sentences with instant kana readings and meanings.
+              </p>
+            )}
           </div>
 
           <div className="dashboard-card-footer">
@@ -134,7 +153,8 @@ export const HomeUserDashboard = () => {
               to={`/reading-practice${readingParams}`}
               className="dashboard-action-btn btn-reading-action"
             >
-              {readingBookmark ? "Continue Reading →" : "Start Reading Practice →"}
+              <span>{readingBookmark ? "Continue" : "Start Reading"}</span>
+              <span className="btn-arrow" aria-hidden="true">→</span>
             </Link>
           </div>
         </div>
@@ -142,27 +162,26 @@ export const HomeUserDashboard = () => {
         {/* Card 2: My Box Summary */}
         <div className="home-dashboard-card card-my-box">
           <div className="dashboard-card-top">
-            <span className="dashboard-card-icon">📦</span>
-            <span className="dashboard-card-tag tag-my-box">Personal Study Box</span>
+            <span className="dashboard-card-tag tag-my-box">Study Box</span>
           </div>
 
           <div className="dashboard-card-body">
-            <h3 className="dashboard-card-title">
+            <h2 className="dashboard-card-title">
               {bookmarks.length > 0
-                ? `${bookmarks.length} Saved Subject${bookmarks.length === 1 ? "" : "s"}`
-                : "My Box is Empty"}
-            </h3>
-            <p className="dashboard-card-desc">
-              {bookmarks.length > 0 ? (
-                <span className="dashboard-counts-breakdown">
-                  {radicalCount > 0 && <span className="count-tag radical-count">{radicalCount} Radicals</span>}
-                  {kanjiCount > 0 && <span className="count-tag kanji-count">{kanjiCount} Kanji</span>}
-                  {vocabCount > 0 && <span className="count-tag vocab-count">{vocabCount} Vocab</span>}
-                </span>
-              ) : (
-                "Bookmark difficult radicals, kanji, and vocabulary while studying to drill them here."
-              )}
-            </p>
+                ? `${bookmarks.length} Saved Card${bookmarks.length === 1 ? "" : "s"}`
+                : "Study Box is Empty"}
+            </h2>
+            {bookmarks.length > 0 ? (
+              <div className="dashboard-counts-breakdown">
+                {radicalCount > 0 && <span className="count-tag radical-count">{radicalCount} Radicals</span>}
+                {kanjiCount > 0 && <span className="count-tag kanji-count">{kanjiCount} Kanji</span>}
+                {vocabCount > 0 && <span className="count-tag vocab-count">{vocabCount} Vocab</span>}
+              </div>
+            ) : (
+              <p className="dashboard-card-desc">
+                Save challenging radicals, kanji, and words while reading to review them here.
+              </p>
+            )}
           </div>
 
           <div className="dashboard-card-footer">
@@ -173,19 +192,21 @@ export const HomeUserDashboard = () => {
                   onClick={() => window.dispatchEvent(new CustomEvent("start-home-practice"))}
                   className="dashboard-action-btn btn-my-box-action"
                 >
-                  Start Practice ⚡
+                  <span>Practice</span>
+                  <span className="btn-arrow" aria-hidden="true">→</span>
                 </button>
                 <a
                   href="#home-my-box-deck"
                   onClick={handleScrollToMyBox}
                   className="dashboard-sub-action-link"
                 >
-                  Browse Grid ({bookmarks.length}) ↓
+                  View All ({bookmarks.length}) ↓
                 </a>
               </div>
             ) : (
-              <Link to="/kanji" className="dashboard-action-btn btn-my-box-action">
-                Browse Kanji to Save →
+              <Link to="/vocabulary" className="dashboard-action-btn btn-my-box-action">
+                <span>Browse Vocabulary</span>
+                <span className="btn-arrow" aria-hidden="true">→</span>
               </Link>
             )}
           </div>
@@ -215,20 +236,24 @@ export const HomeMyBoxDeck = () => {
     return () => window.removeEventListener("start-home-practice", handleStartPractice);
   }, []);
 
-  if (!isLoggedIn || bookmarks.length === 0) return null;
-
   const radicalCount = bookmarks.filter((b) => b.Object?.toLowerCase() === "radical").length;
   const kanjiCount = bookmarks.filter((b) => b.Object?.toLowerCase() === "kanji").length;
-  const vocabCount = bookmarks.filter(
-    (b) => b.Object?.toLowerCase() === "vocabulary" || b.Object?.toLowerCase() === "kanavocabulary"
-  ).length;
+  const vocabCount = bookmarks.filter((b) => isVocabObject(b.Object)).length;
 
-  const filteredBookmarks = bookmarks.filter((b) => {
-    if (typeFilter === "all") return true;
-    const obj = b.Object?.toLowerCase();
-    if (typeFilter === "vocabulary") return obj === "vocabulary" || obj === "kanavocabulary";
-    return obj === typeFilter;
-  });
+  const filteredBookmarks = useMemo(() => {
+    return bookmarks.filter((b) => {
+      if (typeFilter === "all") return true;
+      if (typeFilter === "vocabulary") return isVocabObject(b.Object);
+      return b.Object?.toLowerCase() === typeFilter;
+    });
+  }, [bookmarks, typeFilter]);
+
+  if (!isLoggedIn || bookmarks.length === 0) return null;
+
+  const handleFilterChange = (nextFilter: "all" | "radical" | "kanji" | "vocabulary") => {
+    setTypeFilter(nextFilter);
+    setPracticeStartIndex(0);
+  };
 
   return (
     <section id="home-my-box-deck" className="home-my-box-section">
@@ -236,6 +261,7 @@ export const HomeMyBoxDeck = () => {
         <div className="home-my-box-header">
           <div className="home-my-box-header-left">
             <button
+              type="button"
               onClick={() => setIsBoxOpen(!isBoxOpen)}
               className="my-box-collapse-btn"
               aria-label={isBoxOpen ? "Collapse My Box" : "Expand My Box"}
@@ -265,35 +291,39 @@ export const HomeMyBoxDeck = () => {
 
           <div className="home-my-box-controls">
             {/* Type filter tabs */}
-            <div className="home-my-box-type-tabs">
+            <div className="home-my-box-type-tabs" role="tablist" aria-label="Filter Study Box">
               <button
+                type="button"
                 className={`type-tab-btn ${typeFilter === "all" ? "active" : ""}`}
-                onClick={() => setTypeFilter("all")}
+                onClick={() => handleFilterChange("all")}
               >
-                All ({bookmarks.length})
+                All
               </button>
               {radicalCount > 0 && (
                 <button
+                  type="button"
                   className={`type-tab-btn tab-radical ${typeFilter === "radical" ? "active" : ""}`}
-                  onClick={() => setTypeFilter("radical")}
+                  onClick={() => handleFilterChange("radical")}
                 >
-                  Radicals ({radicalCount})
+                  Radicals
                 </button>
               )}
               {kanjiCount > 0 && (
                 <button
+                  type="button"
                   className={`type-tab-btn tab-kanji ${typeFilter === "kanji" ? "active" : ""}`}
-                  onClick={() => setTypeFilter("kanji")}
+                  onClick={() => handleFilterChange("kanji")}
                 >
-                  Kanji ({kanjiCount})
+                  Kanji
                 </button>
               )}
               {vocabCount > 0 && (
                 <button
+                  type="button"
                   className={`type-tab-btn tab-vocab ${typeFilter === "vocabulary" ? "active" : ""}`}
-                  onClick={() => setTypeFilter("vocabulary")}
+                  onClick={() => handleFilterChange("vocabulary")}
                 >
-                  Vocabulary ({vocabCount})
+                  Vocabulary
                 </button>
               )}
             </div>
@@ -303,7 +333,7 @@ export const HomeMyBoxDeck = () => {
             <ToggleSwitch
               checked={isPracticeMode}
               onChange={setIsPracticeMode}
-              label="Practice Mode"
+              label="Practice"
               color="var(--color-pink-hot, #FE3365)"
             />
           </div>
@@ -311,7 +341,7 @@ export const HomeMyBoxDeck = () => {
 
         {isBoxOpen && (
           isPracticeMode ? (
-            <div key="practice-mode" className="mode-transition-enter" style={{ marginTop: "20px" }}>
+            <div key={`practice-${typeFilter}`} className="mode-transition-enter" style={{ marginTop: "20px" }}>
               <PracticeCarousel
                 subjects={filteredBookmarks}
                 initialIndex={practiceStartIndex}
@@ -343,120 +373,135 @@ export const HomeMyBoxDeck = () => {
 
 export const CorePillarsHub = () => {
   return (
-    <section className="home-pillars-section">
+    <section className="home-pillars-section" aria-label="Core Study Pillars">
       <div className="pillars-grid">
-        {/* Pillar 1: Grammar Exercises */}
-        <div className="pillar-card pillar-grammar">
-          <div className="pillar-top">
-            <span className="pillar-icon">⚡</span>
-            <span className="pillar-badge badge-grammar">Interactive Exercises</span>
-          </div>
-          <h3 className="pillar-title">Grammar & Conjugation</h3>
-          <p className="pillar-desc">
-            Test and drill Japanese verb conjugations with 10-question practice rounds and instant feedback.
-          </p>
-          <div className="pillar-action-links">
-            <Link to="/grammar/exercise/tenses" className="pillar-sublink pillar-sublink-grammar">
-              <span>Past & Present Tenses</span>
-              <span className="sublink-arrow">→</span>
-            </Link>
-            <Link to="/grammar/exercise/te-form" className="pillar-sublink pillar-sublink-grammar">
-              <span>Te-Form & Continuous (〜ている)</span>
-              <span className="sublink-arrow">→</span>
-            </Link>
-            <Link to="/grammar" className="pillar-main-btn btn-grammar">
-              Explore Grammar Guide →
-            </Link>
-          </div>
-        </div>
-
-        {/* Pillar 2: Sentence Reading */}
+        {/* Pillar 1: Context Reading */}
         <div className="pillar-card pillar-reading">
-          <div className="pillar-top">
-            <span className="pillar-icon">📖</span>
-            <span className="pillar-badge badge-reading">Sentence Analysis</span>
-          </div>
-          <h3 className="pillar-title">Context Reading Practice</h3>
+          <h2 className="pillar-title">Sentence Reading</h2>
           <p className="pillar-desc">
-            Read authentic Japanese sentences broken down by grammatical components with instant furigana and translations.
+            Read natural sentences and tap any word for instant kana and meaning.
           </p>
-          <div className="pillar-action-links">
-            <Link to="/reading-practice" className="pillar-sublink pillar-sublink-reading">
-              <span>Interactive Furigana Breakdowns</span>
-              <span className="sublink-arrow">→</span>
-            </Link>
-            <Link to="/reading-practice?minLevel=1&maxLevel=10" className="pillar-sublink pillar-sublink-reading">
-              <span>Practice by Level (JLPT & WaniKani)</span>
-              <span className="sublink-arrow">→</span>
-            </Link>
-            <Link to="/reading-practice" className="pillar-main-btn btn-reading">
-              Start Reading Practice →
-            </Link>
-          </div>
+          <Link to="/reading-practice" className="pillar-main-btn btn-reading">
+            <span>Start Reading</span>
+            <span className="btn-arrow" aria-hidden="true">→</span>
+          </Link>
         </div>
 
-        {/* Pillar 3: Kanji & Vocab */}
-        <div className="pillar-card pillar-kanji">
-          <div className="pillar-top">
-            <span className="pillar-icon">🎴</span>
-            <span className="pillar-badge badge-kanji">WaniKani Library</span>
-          </div>
-          <h3 className="pillar-title">Kanji & Vocabulary Decks</h3>
+        {/* Pillar 2: Grammar & Conjugation */}
+        <div className="pillar-card pillar-grammar">
+          <h2 className="pillar-title">Verbs &amp; Grammar</h2>
           <p className="pillar-desc">
-            Browse 60 levels of radicals, kanji, and vocabulary with instant modal previews and build your own custom study lists.
+            Drill verb endings with instant feedback on every conjugation rule.
           </p>
-          <div className="pillar-action-links">
-            <Link to="/kanji" className="pillar-sublink pillar-sublink-kanji">
-              <span>Radicals & Kanji Library</span>
-              <span className="sublink-arrow">→</span>
-            </Link>
-            <Link to="/vocabulary" className="pillar-sublink pillar-sublink-kanji">
-              <span>Vocabulary Decks & "My Box"</span>
-              <span className="sublink-arrow">→</span>
-            </Link>
-            <Link to="/kanji" className="pillar-main-btn btn-kanji">
-              Explore All Subjects →
-            </Link>
-          </div>
+          <Link to="/grammar/exercise/tenses" className="pillar-main-btn btn-grammar">
+            <span>Practice Verb Drills</span>
+            <span className="btn-arrow" aria-hidden="true">→</span>
+          </Link>
+        </div>
+
+        {/* Pillar 3: Vocabulary & Kanji */}
+        <div className="pillar-card pillar-kanji">
+          <h2 className="pillar-title">Words &amp; Kanji</h2>
+          <p className="pillar-desc">
+            Browse 8,700+ kanji and words by stage, or build your own word list.
+          </p>
+          <Link to="/vocabulary" className="pillar-main-btn btn-kanji">
+            <span>Browse Vocabulary</span>
+            <span className="btn-arrow" aria-hidden="true">→</span>
+          </Link>
         </div>
       </div>
     </section>
   );
 };
 
-export const LiveSentenceDemo = () => {
-  const [isRevealed, setIsRevealed] = useState(false);
-  const [activeMorpheme, setActiveMorpheme] = useState<string | null>(null);
+interface DemoSentenceItem {
+  levelLabel: string;
+  english: string;
+  defaultWord: string;
+  morphemes: { surface: string; meaning: string; reading: string; type: "vocab" | "particle" | "punct" }[];
+}
 
-  const morphemes = [
-    { surface: "毎日", meaning: "Every day", reading: "まいにち", type: "vocab" },
-    { surface: "日本語", meaning: "Japanese language", reading: "にほんご", type: "vocab" },
-    { surface: "の", meaning: "possessive particle", reading: "の", type: "particle" },
-    { surface: "文章", meaning: "Sentence / Text", reading: "ぶんしょう", type: "vocab" },
-    { surface: "を", meaning: "object particle", reading: "を", type: "particle" },
-    { surface: "読みます", meaning: "To read (polite)", reading: "よみます", type: "vocab" },
-    { surface: "。", meaning: "", reading: "", type: "punct" },
-  ];
+const DEMO_SENTENCES: DemoSentenceItem[] = [
+  {
+    levelLabel: "Starter Example",
+    english: "I read Japanese sentences every day.",
+    defaultWord: "文章",
+    morphemes: [
+      { surface: "毎日", meaning: "Every day", reading: "まいにち", type: "vocab" },
+      { surface: "日本語", meaning: "Japanese language", reading: "にほんご", type: "vocab" },
+      { surface: "の", meaning: "possessive particle", reading: "の", type: "particle" },
+      { surface: "文章", meaning: "Sentence / Text", reading: "ぶんしょう", type: "vocab" },
+      { surface: "を", meaning: "object particle", reading: "を", type: "particle" },
+      { surface: "読みます", meaning: "To read (polite)", reading: "よみます", type: "vocab" },
+      { surface: "。", meaning: "", reading: "", type: "punct" },
+    ],
+  },
+  {
+    levelLabel: "Everyday Example",
+    english: "I ate dinner with a friend yesterday.",
+    defaultWord: "晩ご飯",
+    morphemes: [
+      { surface: "昨日", meaning: "Yesterday", reading: "きのう", type: "vocab" },
+      { surface: "友達", meaning: "Friend", reading: "ともだち", type: "vocab" },
+      { surface: "と", meaning: "with (particle)", reading: "と", type: "particle" },
+      { surface: "晩ご飯", meaning: "Dinner / evening meal", reading: "ばんごはん", type: "vocab" },
+      { surface: "を", meaning: "object particle", reading: "を", type: "particle" },
+      { surface: "食べました", meaning: "Ate (polite past)", reading: "たべました", type: "vocab" },
+      { surface: "。", meaning: "", reading: "", type: "punct" },
+    ],
+  },
+  {
+    levelLabel: "Elementary Example",
+    english: "The morning train is a little delayed today.",
+    defaultWord: "遅れて",
+    morphemes: [
+      { surface: "今朝", meaning: "This morning", reading: "けさ", type: "vocab" },
+      { surface: "の", meaning: "possessive particle", reading: "の", type: "particle" },
+      { surface: "電車", meaning: "Train", reading: "でんしゃ", type: "vocab" },
+      { surface: "は", meaning: "topic marker", reading: "は", type: "particle" },
+      { surface: "少し", meaning: "A little", reading: "すこし", type: "vocab" },
+      { surface: "遅れて", meaning: "Being delayed (te-form)", reading: "おくれて", type: "vocab" },
+      { surface: "います", meaning: "Continuing state", reading: "います", type: "vocab" },
+      { surface: "。", meaning: "", reading: "", type: "punct" },
+    ],
+  },
+];
+
+export const LiveSentenceDemo = () => {
+  const [exampleIndex, setExampleIndex] = useState(0);
+  const [isRevealed, setIsRevealed] = useState(false);
+  const [activeMorpheme, setActiveMorpheme] = useState<string | null>(DEMO_SENTENCES[0].defaultWord);
+
+  const currentExample = DEMO_SENTENCES[exampleIndex];
+
+  const handleCycleExample = () => {
+    const nextIdx = (exampleIndex + 1) % DEMO_SENTENCES.length;
+    setExampleIndex(nextIdx);
+    setActiveMorpheme(DEMO_SENTENCES[nextIdx].defaultWord);
+    setIsRevealed(false);
+  };
 
   return (
-    <section id="demo-sentence-section" className="home-demo-section">
+    <section id="demo-sentence-section" className="home-demo-section" aria-label="Live Reading Demo">
       <div className="demo-card-header">
         <div className="demo-card-header-left">
-          <span className="demo-card-badge">Interactive Sentence Breakdown</span>
-          <span className="demo-onboarding-hint">
-            <span className="hint-hand" aria-hidden="true">👆</span> Click any word for instant breakdown
-          </span>
+          <span className="demo-card-badge">{currentExample.levelLabel}</span>
+          <span className="demo-onboarding-hint">Tap any underlined word</span>
         </div>
-        <span className="demo-card-level">Lv. 10 Sample</span>
+        <button type="button" className="demo-cycle-btn" onClick={handleCycleExample}>
+          Next example ↻
+        </button>
       </div>
       <div className="demo-card-body">
         <p className="demo-sentence-ja">
-          {morphemes.map((m, idx) => {
+          {currentExample.morphemes.map((m, idx) => {
             if (m.type === "punct") return <span key={idx}>{m.surface}</span>;
             if (m.type === "particle") return <span key={idx} className="demo-particle">{m.surface}</span>;
             return (
               <button
                 key={idx}
+                type="button"
                 className={`demo-morpheme-btn ${activeMorpheme === m.surface ? "active" : ""}`}
                 onClick={() => setActiveMorpheme(activeMorpheme === m.surface ? null : m.surface)}
                 title={`Click to view: ${m.meaning}`}
@@ -470,13 +515,13 @@ export const LiveSentenceDemo = () => {
         {activeMorpheme && (
           <div className="demo-morpheme-popup">
             {(() => {
-              const item = morphemes.find(m => m.surface === activeMorpheme);
+              const item = currentExample.morphemes.find(m => m.surface === activeMorpheme);
               if (!item) return null;
               return (
-                <div>
-                  <span className="popup-reading">{item.reading}</span>
-                  <span className="popup-meaning"> — {item.meaning}</span>
-                </div>
+                <>
+                  <b className="popup-reading">{item.reading}</b>
+                  <span className="popup-meaning">— {item.meaning}</span>
+                </>
               );
             })()}
           </div>
@@ -484,14 +529,18 @@ export const LiveSentenceDemo = () => {
 
         <div className="demo-reveal-row">
           <button
+            type="button"
             className={`demo-reveal-btn ${isRevealed ? "revealed" : ""}`}
             onClick={() => setIsRevealed(!isRevealed)}
           >
-            {isRevealed ? "✓ Hide Translation" : "👁 Show Translation"}
+            {isRevealed ? "✓ Hide Translation" : "Show Translation"}
           </button>
           {isRevealed && (
-            <p className="demo-sentence-en">I read Japanese sentences every day.</p>
+            <p className="demo-sentence-en">{currentExample.english}</p>
           )}
+          <Link to="/reading-practice" className="demo-cta-link">
+            Read 16,000+ sentences →
+          </Link>
         </div>
       </div>
     </section>
@@ -500,15 +549,20 @@ export const LiveSentenceDemo = () => {
 
 export const QuickLevelSelector = () => {
   const levelRanges = [
-    { label: "Levels 1–10", desc: "Beginner", stage: "JLPT N5", min: 1, max: 10, color: "var(--color-vocabulary-block)" },
-    { label: "Levels 11–20", desc: "Intermediate", stage: "JLPT N4", min: 11, max: 20, color: "var(--color-kanji-block)" },
-    { label: "Levels 21–30", desc: "Upper Inter.", stage: "JLPT N3", min: 21, max: 30, color: "var(--color-radical-block)" },
-    { label: "Levels 31–60", desc: "Advanced", stage: "JLPT N2–N1", min: 31, max: 60, color: "#8A3FFC" },
+    { label: "Stages 1–10", desc: "Everyday basics", stage: "Starter", min: 1, max: 10, barColor: "#00C853", inkColor: "#008542" },
+    { label: "Stages 11–20", desc: "Core daily Japanese", stage: "Elementary", min: 11, max: 20, barColor: "#FF6D00", inkColor: "#D34E00" },
+    { label: "Stages 21–30", desc: "Stories & articles", stage: "Intermediate", min: 21, max: 30, barColor: "#2962FF", inkColor: "#004BFF" },
+    { label: "Stages 31–60", desc: "Fluent reading", stage: "Advanced", min: 31, max: 60, barColor: "#8A3FFC", inkColor: "#5E17EB" },
   ];
 
   return (
-    <section className="home-quick-levels">
-      <h2 className="home-section-title">Jump Directly into Reading by Level</h2>
+    <section className="home-quick-levels" aria-label="Reading Difficulty Paths">
+      <div className="home-section-header">
+        <h2 className="home-section-title">Pick Your Reading Level</h2>
+        <p className="home-section-subtitle">
+          Jump straight into sentences matched to your current Japanese comfort
+        </p>
+      </div>
       <div className="quick-levels-grid">
         {levelRanges.map((r) => (
           <Link
@@ -516,19 +570,16 @@ export const QuickLevelSelector = () => {
             to={`/reading-practice?minLevel=${r.min}&maxLevel=${r.max}`}
             className="level-pill-card"
           >
-            <div className="level-pill-accent" style={{ background: r.color }} />
+            <span className="level-pill-accent" style={{ background: r.barColor }} />
             <div className="level-pill-info">
               <div className="level-pill-header">
-                <span className="level-pill-label">{r.label}</span>
-                <span className="level-pill-stage" style={{ color: r.color }}>
+                <b className="level-pill-label">{r.label}</b>
+                <span className="level-pill-stage" style={{ color: r.inkColor }}>
                   {r.stage}
                 </span>
               </div>
-              <span className="level-pill-desc">{r.desc} Reading Practice</span>
+              <small className="level-pill-desc">{r.desc}</small>
             </div>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="level-pill-arrow">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
           </Link>
         ))}
       </div>
@@ -537,67 +588,103 @@ export const QuickLevelSelector = () => {
 };
 
 export const FeatureShowcaseGrid = () => {
+  const { isLoggedIn, bookmarks } = useBookmarks();
+
+  const handleScrollToBox = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const deckEl = document.getElementById("home-my-box-deck");
+    if (deckEl) {
+      e.preventDefault();
+      deckEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
+  const hasSavedCards = isLoggedIn && bookmarks.length > 0;
+
   const features = [
     {
-      icon: "⚡",
-      badge: "Interactive Practice",
-      title: "Conjugation Exercises",
-      description: "Drill Japanese verb tenses, polite speech, and Te-form continuous action (〜ている) with 10-question practice rounds and instant feedback.",
-      link: "/grammar/exercise",
-      cta: "Try Exercises",
-      colorClass: "feat-grammar"
+      icon: (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+        </svg>
+      ),
+      title: "Verb Drills",
+      description: "Type romaji answers and learn verb rules.",
+      link: "/grammar/exercise/tenses",
+      colorClass: "feat-grammar",
     },
     {
-      icon: "📖",
-      badge: "Reading Engine",
-      title: "Morpheme Breakdowns",
-      description: "Read real Japanese sentences with clickable word breakdowns, toggleable furigana readings, and grammatical role analysis.",
-      link: "/reading-practice",
-      cta: "Start Reading",
-      colorClass: "feat-reading"
+      icon: (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+        </svg>
+      ),
+      title: "Personal Wordbook",
+      description: "Save custom words from your study anytime.",
+      link: "/vocabulary/new",
+      colorClass: "feat-vocab",
     },
     {
-      icon: "🔤",
-      badge: "Smart Typing",
-      title: "Built-In Japanese IME",
-      description: "Search kanji and vocabulary naturally anywhere in the app with automatic Romaji-to-Kana conversion and live candidate autocompletion.",
-      link: "/search",
-      cta: "Try Search Bar",
-      colorClass: "feat-vocab"
+      icon: (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="3" width="8" height="8" rx="1.5" />
+          <rect x="13" y="3" width="8" height="8" rx="1.5" />
+          <rect x="3" y="13" width="8" height="8" rx="1.5" />
+          <rect x="13" y="13" width="8" height="8" rx="1.5" />
+        </svg>
+      ),
+      title: "Kanji Parts",
+      description: "Break kanji down into visual blocks.",
+      link: "/radicals",
+      colorClass: "feat-reading",
     },
     {
-      icon: "📦",
-      badge: "Custom Decks",
-      title: "Personal Study Lists",
-      description: "Bookmark difficult kanji and vocabulary directly to \"My Box\" for focused personal review sessions anytime.",
-      link: "/kanji",
-      cta: "Open My Box",
-      colorClass: "feat-kanji"
-    }
+      icon: (
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+        </svg>
+      ),
+      title: "Study Box",
+      description: "Pin tricky words and review flashcards.",
+      link: hasSavedCards ? "#home-my-box-deck" : "/kanji",
+      colorClass: "feat-kanji",
+      isAnchor: hasSavedCards,
+    },
   ];
 
   return (
-    <section className="home-feature-showcase">
-      <h2 className="home-section-title">Explore All Features</h2>
+    <section className="home-feature-showcase" aria-label="Key Features">
+      <div className="home-section-header">
+        <h2 className="home-section-title">Built for Everyday Practice</h2>
+      </div>
       <div className="feature-cards-grid">
-        {features.map((f) => (
-          <div key={f.title} className={`feature-card ${f.colorClass}`}>
-            <div className="feature-card-top">
-              <div className="feature-card-icon-wrap">
-                <span className="feature-card-icon">{f.icon}</span>
+        {features.map((f) => {
+          const content = (
+            <>
+              <div className="feature-card-top">
+                <div className="feature-card-icon-wrap">{f.icon}</div>
+                <span className="feature-card-chevron" aria-hidden="true">›</span>
               </div>
-              <span className="feature-card-badge">{f.badge}</span>
-            </div>
-            <h3 className="feature-card-title">{f.title}</h3>
-            <p className="feature-card-desc">{f.description}</p>
-            <Link to={f.link} className="feature-card-link">
-              {f.cta}
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
+              <h3 className="feature-card-title">{f.title}</h3>
+              <p className="feature-card-desc">{f.description}</p>
+            </>
+          );
+
+          return f.isAnchor ? (
+            <a
+              key={f.title}
+              href={f.link}
+              onClick={handleScrollToBox}
+              className={`feature-card ${f.colorClass}`}
+            >
+              {content}
+            </a>
+          ) : (
+            <Link key={f.title} to={f.link} className={`feature-card ${f.colorClass}`}>
+              {content}
             </Link>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

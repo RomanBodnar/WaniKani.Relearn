@@ -1,10 +1,12 @@
-import { Link } from "react-router";
+import { Link, useRouteLoaderData } from "react-router";
 import { useCookieConsent } from "~/hooks/useCookieConsent";
 import "./Footer.css";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
   const { openPolicyModal } = useCookieConsent();
+  const rootData = useRouteLoaderData("root") as { isLoggedIn: boolean } | undefined;
+  const isLoggedIn = rootData?.isLoggedIn || false;
 
   return (
     <footer className="footer">
@@ -15,7 +17,7 @@ const Footer = () => {
               bonpom
             </Link>
             <p className="footer-tagline">
-              A focused Japanese study companion for WaniKani learners — practice verb conjugations, furigana sentence reading, and vocabulary decks.
+              A focused Japanese study companion — practice real sentence reading, verb conjugations, and your own vocabulary decks.
             </p>
           </div>
 
@@ -23,27 +25,30 @@ const Footer = () => {
             <div className="footer-nav-col">
               <h4 className="footer-links-title">Study & Practice</h4>
               <ul className="footer-links-list">
-                <li><Link to="/grammar" className="footer-nav-link">Grammar & Conjugation</Link></li>
-                <li><Link to="/grammar/exercise" className="footer-nav-link">Conjugation Exercises</Link></li>
                 <li><Link to="/reading-practice" className="footer-nav-link">Sentence Reading</Link></li>
+                <li><Link to="/grammar/exercise" className="footer-nav-link">Verb Conjugation</Link></li>
+                <li><Link to="/grammar" className="footer-nav-link">Grammar Guides</Link></li>
               </ul>
             </div>
 
             <div className="footer-nav-col">
-              <h4 className="footer-links-title">WaniKani Library</h4>
+              <h4 className="footer-links-title">Japanese Library</h4>
               <ul className="footer-links-list">
-                <li><Link to="/kanji" className="footer-nav-link">Kanji Characters</Link></li>
-                <li><Link to="/vocabulary" className="footer-nav-link">Vocabulary Decks</Link></li>
-                <li><Link to="/radicals" className="footer-nav-link">Radicals Library</Link></li>
+                <li><Link to="/vocabulary" className="footer-nav-link">Vocabulary Library</Link></li>
+                <li><Link to="/vocabulary/new" className="footer-nav-link">Personal Wordbook</Link></li>
+                <li><Link to="/kanji" className="footer-nav-link">Kanji & Radicals</Link></li>
               </ul>
             </div>
 
             <div className="footer-nav-col">
-              <h4 className="footer-links-title">Tools & Account</h4>
+              <h4 className="footer-links-title">Account & Settings</h4>
               <ul className="footer-links-list">
-                <li><Link to="/search" className="footer-nav-link">Search & Japanese IME</Link></li>
-                <li><Link to="/settings" className="footer-nav-link">Settings & API Token</Link></li>
-                <li><Link to="/auth/login" className="footer-nav-link">Log In / Sign Up</Link></li>
+                <li><Link to="/settings" className="footer-nav-link">Preferences</Link></li>
+                {isLoggedIn ? (
+                  <li><Link to="/profile" className="footer-nav-link">My Profile</Link></li>
+                ) : (
+                  <li><Link to="/login" className="footer-nav-link">Log In / Sign Up</Link></li>
+                )}
               </ul>
             </div>
           </div>

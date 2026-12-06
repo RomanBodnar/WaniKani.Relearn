@@ -4,6 +4,7 @@ import { API_ENDPOINTS } from "~/config/api";
 import { type Subject } from "~/hooks/Subject";
 import { transformSubject } from "~/utils/transformSubject";
 import { useBookmarks } from "~/hooks/useBookmarks";
+import { useWordbook } from "~/hooks/useWordbook";
 import "./SubjectPreviewInline.css";
 
 interface SubjectPreviewInlineProps {
@@ -16,6 +17,7 @@ export function SubjectPreviewInline({ subjectId, isClosing }: SubjectPreviewInl
   const [loading, setLoading] = useState(true);
   const [isOpen, setIsOpen] = useState(false);
   const { isBookmarked, addBookmark, removeBookmark, isLoggedIn } = useBookmarks();
+  const { isSubjectSaved, saveSubjectToWordbook, removeSubjectFromWordbook } = useWordbook();
 
   useEffect(() => {
     // Wait for the next frame to trigger the CSS transition
@@ -47,6 +49,7 @@ export function SubjectPreviewInline({ subjectId, isClosing }: SubjectPreviewInl
 
   const primaryMeaning = subject?.Meanings?.find(m => m.Primary)?.Meaning || subject?.Meanings?.[0]?.Meaning || "";
   const primaryReading = subject?.Readings?.find(r => r.Primary)?.Reading || subject?.Readings?.[0]?.Reading || "";
+  const inWordbook = subject ? isSubjectSaved(subject.Id) : false;
 
   return (
     <div className={`subject-preview-inline-wrapper ${isOpen && !isClosing ? 'open' : ''}`}>
@@ -72,6 +75,23 @@ export function SubjectPreviewInline({ subjectId, isClosing }: SubjectPreviewInl
           </div>
 
           <div className="subject-preview-actions-row">
+            {subject.Characters && (
+              <button
+                className={`subject-preview-wordbook-btn ${inWordbook ? 'saved' : ''}`}
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  if (inWordbook) {
+                    removeSubjectFromWordbook(subject.Id);
+                  } else {
+                    saveSubjectToWordbook(subject);
+                  }
+                }}
+              >
+                {inWordbook ? '✓ Wordbook' : '+ Wordbook'}
+              </button>
+            )}
             {isLoggedIn && (
               <button 
                 className={`subject-preview-add-btn-small ${subject && isBookmarked(subject.Id) ? 'bookmarked' : ''}`} 

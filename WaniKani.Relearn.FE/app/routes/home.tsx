@@ -13,8 +13,8 @@ import {
 
 export function meta({ }: Route.MetaArgs) {
   return [
-    { title: "bonpom | Japanese Study & Practice Companion" },
-    { name: "description", content: "Interactive verb conjugation exercises, sentence reading practice with instant word breakdowns, and comprehensive WaniKani vocabulary decks." },
+    { title: "bonpom | Japanese Reading, Grammar & Vocabulary Practice" },
+    { name: "description", content: "Practice real Japanese sentences with tap-to-reveal furigana and meanings, drill verb conjugations with instant rule feedback, and build your own vocabulary decks." },
   ];
 }
 

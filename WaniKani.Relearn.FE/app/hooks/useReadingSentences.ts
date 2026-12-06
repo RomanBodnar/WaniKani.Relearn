@@ -128,6 +128,7 @@ export function useReadingSentences(
   const totalPages = Math.max(1, Math.ceil(totalCount / PER_PAGE));
 
   const prevFilters = useRef({ minLevel: filters.minLevel, maxLevel: filters.maxLevel, status });
+  const requestIdRef = useRef(0);
 
   useEffect(() => {
     const prev = prevFilters.current;
@@ -136,13 +137,13 @@ export function useReadingSentences(
     }
     prevFilters.current = { minLevel: filters.minLevel, maxLevel: filters.maxLevel, status };
 
-    let isMounted = true;
+    const reqId = ++requestIdRef.current;
 
     const refetch = async () => {
       setIsLoading(true);
       try {
         const result = await fetchSentences(1, PER_PAGE, filters.minLevel, filters.maxLevel, status);
-        if (isMounted) {
+        if (reqId === requestIdRef.current) {
           setSentences(result.data || []);
           setPage(1);
           setTotalCount(result.totalCount);
@@ -151,30 +152,50 @@ export function useReadingSentences(
       } catch (err) {
         console.error(err);
       } finally {
-        if (isMounted) setIsLoading(false);
+        if (reqId === requestIdRef.current) setIsLoading(false);
       }
     };
 
     refetch();
-    return () => { isMounted = false; };
   }, [filters.minLevel, filters.maxLevel, status, onPageChange]);
 
   const goToPage = useCallback(async (targetPage: number) => {
     if (targetPage < 1 || targetPage > totalPages || isLoading) return;
+    const reqId = ++requestIdRef.current;
     setIsLoading(true);
     try {
       const result = await fetchSentences(targetPage, PER_PAGE, filters.minLevel, filters.maxLevel, status);
-      setSentences(result.data || []);
-      setPage(result.page);
-      setTotalCount(result.totalCount);
-      onPageChange?.(result.page);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (reqId === requestIdRef.current) {
+        setSentences(result.data || []);
+        setPage(result.page);
+        setTotalCount(result.totalCount);
+        onPageChange?.(result.page);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     } catch (err) {
       console.error(err);
     } finally {
-      setIsLoading(false);
+      if (reqId === requestIdRef.current) setIsLoading(false);
     }
   }, [totalPages, isLoading, filters.minLevel, filters.maxLevel, status, onPageChange]);
+
+  const resumeToPage = useCallback(async (targetPage: number, minLevel?: number, maxLevel?: number) => {
+    const reqId = ++requestIdRef.current;
+    prevFilters.current = { minLevel, maxLevel, status };
+    setIsLoading(true);
+    try {
+      const result = await fetchSentences(targetPage, PER_PAGE, minLevel, maxLevel, status);
+      if (reqId === requestIdRef.current) {
+        setSentences(result.data || []);
+        setPage(result.page);
+        setTotalCount(result.totalCount);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      if (reqId === requestIdRef.current) setIsLoading(false);
+    }
+  }, [status]);
 
   const togglePracticed = useCallback(async (sentenceId: number, currentlyPracticed: boolean, isLoggedIn: boolean) => {
     // Optimistic update
@@ -196,5 +217,5 @@ export function useReadingSentences(
     }
   }, []);
 
-  return { sentences, page, totalPages, totalCount, isLoading, goToPage, togglePracticed };
+  return { sentences, page, totalPages, totalCount, isLoading, goToPage, resumeToPage, togglePracticed };
 }

@@ -13,6 +13,15 @@ export default function PracticeCarousel({ subjects, variant, initialIndex = 0 }
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const touchStartX = useRef<number | null>(null);
 
+  useEffect(() => {
+    setCurrentIndex((prev) => {
+      if (subjects.length === 0) return 0;
+      return Math.min(prev, subjects.length - 1);
+    });
+  }, [subjects.length]);
+
+  const safeIndex = subjects.length > 0 ? Math.min(currentIndex, subjects.length - 1) : 0;
+
   const goNext = useCallback(() => {
     setCurrentIndex((prev) => Math.min(prev + 1, subjects.length - 1));
   }, [subjects.length]);
@@ -60,8 +69,8 @@ export default function PracticeCarousel({ subjects, variant, initialIndex = 0 }
       <button 
         className="practice-carousel-arrow practice-carousel-arrow-left" 
         onClick={goPrev}
-        disabled={currentIndex === 0}
-        style={{ opacity: currentIndex === 0 ? 0.3 : 1, cursor: currentIndex === 0 ? 'not-allowed' : 'pointer' }}
+        disabled={safeIndex === 0}
+        style={{ opacity: safeIndex === 0 ? 0.3 : 1, cursor: safeIndex === 0 ? 'not-allowed' : 'pointer' }}
       >
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <polyline points="15 18 9 12 15 6"></polyline>
@@ -70,7 +79,7 @@ export default function PracticeCarousel({ subjects, variant, initialIndex = 0 }
 
       <div className="practice-carousel-track">
         {subjects.map((subject, index) => {
-          const offset = index - currentIndex;
+          const offset = index - safeIndex;
           const absOffset = Math.abs(offset);
           // Coverflow math with CSS variables for responsive design
           const rotateY = offset === 0 ? 0 : offset > 0 ? -35 : 35; // 35 degrees tilt
@@ -104,8 +113,8 @@ export default function PracticeCarousel({ subjects, variant, initialIndex = 0 }
       <button 
         className="practice-carousel-arrow practice-carousel-arrow-right" 
         onClick={goNext}
-        disabled={currentIndex === subjects.length - 1}
-        style={{ opacity: currentIndex === subjects.length - 1 ? 0.3 : 1, cursor: currentIndex === subjects.length - 1 ? 'not-allowed' : 'pointer' }}
+        disabled={safeIndex === subjects.length - 1}
+        style={{ opacity: safeIndex === subjects.length - 1 ? 0.3 : 1, cursor: safeIndex === subjects.length - 1 ? 'not-allowed' : 'pointer' }}
       >
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <polyline points="9 18 15 12 9 6"></polyline>

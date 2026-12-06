@@ -48,6 +48,17 @@ main {
       var(--color-kanji-line),
       var(--color-vocabulary-line));
   flex-shrink: 0;
+  transform-origin: left center;
+  animation: stripDraw 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes stripDraw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 /* Japanese text styling */

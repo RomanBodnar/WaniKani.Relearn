@@ -10,6 +10,7 @@ import { FloatingWatermarks } from "../components/FloatingWatermarks";
 import { ErrorDisplay } from "../components/ErrorDisplay";
 import { Link, useSearchParams } from "react-router";
 import { useBookmarks } from "~/hooks/useBookmarks";
+import { useWordbook } from "~/hooks/useWordbook";
 import React, { useMemo, useEffect, useRef, useCallback, useState } from "react";
 import "./subjects.css";
 
@@ -48,6 +49,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
 export default function Vocabulary({ loaderData: initialData }: Route.ComponentProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const { bookmarks, fetchBookmarks } = useBookmarks();
+  const { activeEntries: wordbookEntries } = useWordbook();
   const [isBoxOpen, setIsBoxOpen] = useState(true);
   const [isPracticeMode, setIsPracticeMode] = useState(false);
   const [practiceStartIndex, setPracticeStartIndex] = useState(0);
@@ -152,7 +154,7 @@ export default function Vocabulary({ loaderData: initialData }: Route.ComponentP
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
             <path d="M12 5v14M5 12h14" />
           </svg>
-          <span>Add word</span>
+          <span>Wordbook{wordbookEntries.length > 0 ? ` (${wordbookEntries.length})` : ""}</span>
         </Link>
       </div>
 

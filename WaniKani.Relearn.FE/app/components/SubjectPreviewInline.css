@@ -126,6 +126,48 @@
   transform: translateY(1px);
 }
 
+.subject-preview-wordbook-btn {
+  background: #ffffff;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 5px 11px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.subject-preview-wordbook-btn:hover {
+  border-color: var(--color-vocabulary-block, #00c853);
+  color: var(--color-vocabulary-text, #008542);
+  background: rgba(0, 200, 83, 0.08);
+}
+
+.subject-preview-wordbook-btn.saved {
+  background: #ecfdf5;
+  border-color: #10b981;
+  color: #059669;
+}
+
+.dark .subject-preview-wordbook-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+.dark .subject-preview-wordbook-btn:hover {
+  border-color: #4ade80;
+  color: #4ade80;
+}
+
+.dark .subject-preview-wordbook-btn.saved {
+  background: #064e3b;
+  border-color: #10b981;
+  color: #34d399;
+}
+
 .subject-preview-full-link {
   font-size: 0.85rem;
   color: #64748b;

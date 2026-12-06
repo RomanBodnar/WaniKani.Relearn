@@ -33,7 +33,7 @@ export function CookieConsentBanner() {
               </svg>
             </div>
             <p className="cookie-banner-text">
-              We use essential cookies to manage authentication. Functional cookies are optional and used only to save your WaniKani API token locally if you opt out of database storage.
+              We use essential cookies to keep you signed in. Optional functional cookies remember your appearance and study sync preferences locally.
               <button
                 type="button"
                 className="cookie-banner-link"

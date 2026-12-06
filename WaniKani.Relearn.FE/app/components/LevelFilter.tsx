@@ -43,8 +43,10 @@ export const LevelFilter: React.FC<LevelFilterProps> = ({
   useEffect(() => {
     if (activeDecadeIndex !== -1) {
       setActiveDecade(activeDecadeIndex);
+    } else if (selectedRange === null) {
+      setActiveDecade(null);
     }
-  }, [activeDecadeIndex]);
+  }, [activeDecadeIndex, selectedRange]);
 
   // Handle decade tab click
   const handleDecadeClick = (index: number) => {

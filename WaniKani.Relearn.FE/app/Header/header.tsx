@@ -270,7 +270,7 @@ const Header = () => {
                         <input
                             ref={inputRef}
                             type="text"
-                            placeholder={isKanaMode ? "Search (かな / 漢字)..." : "Search..."}
+                            placeholder={isKanaMode ? "Type romaji or kana..." : "Search kanji, words, or meanings..."}
                             value={inputValue}
                             onChange={handleImeChange}
                             onKeyDown={onInputKeyDown}

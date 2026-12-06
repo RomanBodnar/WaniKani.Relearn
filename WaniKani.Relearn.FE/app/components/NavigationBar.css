@@ -18,13 +18,13 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 6px 12px;
+    padding: 5px 10px;
     color: #64748b;
     border-radius: 8px;
-    font-size: 1.15rem;
-    font-weight: 300;
-    letter-spacing: 0.02em;
-    transition: all 0.2s ease;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
     border: 1px solid transparent;
     white-space: nowrap;
 }
@@ -51,56 +51,67 @@
 /* Category-specific active styles */
 .nav-link-kanji.active {
     color: var(--color-kanji-text);
-    border-color: var(--color-kanji-text);
-    background-color: white;
+    border-color: var(--color-kanji-block);
+    background-color: rgba(255, 109, 0, 0.12);
+    box-shadow: none;
 }
 
 .nav-link-vocabulary.active {
     color: var(--color-vocabulary-text);
-    border-color: var(--color-vocabulary-text);
-    background-color: white;
+    border-color: var(--color-vocabulary-block);
+    background-color: rgba(0, 200, 83, 0.12);
+    box-shadow: none;
 }
 
 .nav-link-radicals.active {
     color: var(--color-radical-text);
-    border-color: var(--color-radical-text);
-    background-color: white;
+    border-color: var(--color-radical-block);
+    background-color: rgba(41, 98, 255, 0.1);
+    box-shadow: none;
 }
 
 .nav-link-grammar.active {
-    color: var(--color-wk-grammar);
-    border-color: var(--color-wk-grammar);
-    background-color: white;
+    color: var(--color-grammar-text);
+    border-color: var(--color-grammar-block);
+    background-color: rgba(0, 180, 216, 0.12);
+    box-shadow: none;
 }
 
 .nav-link-reading.active {
-    color: var(--color-wk-reading);
-    border-color: var(--color-wk-reading);
-    background-color: white;
+    color: var(--color-reading-text);
+    border-color: var(--color-reading-block);
+    background-color: rgba(138, 63, 252, 0.12);
+    box-shadow: none;
 }
 
 .nav-link-kanji:hover:not(.active) {
-    border-color: var(--color-kanji-text);
+    border-color: var(--color-kanji-block);
+    color: var(--color-kanji-text);
+    background-color: rgba(255, 109, 0, 0.12);
 }
 
 .nav-link-vocabulary:hover:not(.active) {
-    border-color: var(--color-vocabulary-text);
+    border-color: var(--color-vocabulary-block);
     color: var(--color-vocabulary-text);
+    background-color: rgba(0, 200, 83, 0.12);
 }
 
 .nav-link-radicals:hover:not(.active) {
-    border-color: var(--color-radical-text);
+    border-color: var(--color-radical-block);
     color: var(--color-radical-text);
+    background-color: rgba(41, 98, 255, 0.1);
 }
 
 .nav-link-grammar:hover:not(.active) {
-    border-color: var(--color-wk-grammar);
-    color: var(--color-wk-grammar);
+    border-color: var(--color-grammar-block);
+    color: var(--color-grammar-text);
+    background-color: rgba(0, 180, 216, 0.12);
 }
 
 .nav-link-reading:hover:not(.active) {
-    border-color: var(--color-wk-reading);
-    color: var(--color-wk-reading);
+    border-color: var(--color-reading-block);
+    color: var(--color-reading-text);
+    background-color: rgba(138, 63, 252, 0.12);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -126,8 +137,8 @@
 /* Responsive */
 @media(max-width: 1024px) {
     .nav-link {
-        padding: 6px 8px;
-        font-size: 1.05rem;
+        padding: 5px 8px;
+        font-size: 13px;
     }
 }
 

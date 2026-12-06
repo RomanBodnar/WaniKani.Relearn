@@ -10,6 +10,7 @@ import { SubjectCharacter } from "~/components/SubjectCharacter";
 import { ScrollReveal } from "~/components/ScrollReveal";
 import { ParallaxBubble } from "~/components/ParallaxBubble";
 import { useBookmarks } from "~/hooks/useBookmarks";
+import { useWordbook } from "~/hooks/useWordbook";
 import "./subject.css";
 
 export function meta({ params }: Route.MetaArgs) {
@@ -91,7 +92,9 @@ export default function SubjectDetail({ loaderData }: Route.ComponentProps) {
   const { subject, componentSubjects, amalgamationSubjects, visuallySimilarSubjects } = loaderData as unknown as SubjectDetailData;
   const navigate = useNavigate();
   const { isBookmarked, addBookmark, removeBookmark, isLoggedIn } = useBookmarks();
+  const { isSubjectSaved, saveSubjectToWordbook, removeSubjectFromWordbook } = useWordbook();
   const bookmarked = isBookmarked(subject.Id);
+  const inWordbook = isSubjectSaved(subject.Id);
   const primaryMeaning = subject.Meanings?.find(m => m.Primary)?.Meaning || subject.Meanings?.[0]?.Meaning || "";
 
   // Map subject type to its list route
@@ -155,6 +158,16 @@ export default function SubjectDetail({ loaderData }: Route.ComponentProps) {
           <div className="subject-meta-row">
             {subject.Level !== undefined && (
               <span className="subject-meta-chip">Level {subject.Level}</span>
+            )}
+            {subject.Characters && (
+              <button
+                type="button"
+                className={`subject-detail-bookmark-btn ${inWordbook ? 'bookmarked' : ''}`}
+                onClick={() => inWordbook ? removeSubjectFromWordbook(subject.Id) : saveSubjectToWordbook(subject)}
+                aria-label={inWordbook ? "Remove from Personal Wordbook" : "Save to Personal Wordbook"}
+              >
+                <span>{inWordbook ? "✓ In Wordbook" : "+ Save to Wordbook"}</span>
+              </button>
             )}
             {isLoggedIn && (
               <button

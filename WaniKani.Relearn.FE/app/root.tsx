@@ -14,6 +14,7 @@ import { LoadingSpinner } from "./components/LoadingSpinner";
 import Footer from "./components/Footer";
 import { AppSettingsProvider } from "./hooks/useAppSettings";
 import { BookmarksProvider } from "./hooks/useBookmarks";
+import { WordbookProvider } from "./hooks/useWordbook";
 
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   let isLoggedIn = false;
@@ -52,23 +53,25 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <body>
         <AppSettingsProvider>
           <BookmarksProvider>
-            <div className="brand-accent-strip" aria-hidden="true" />
-            <Header />
-            <main>
-              {children}
-            </main>
-            <Footer />
-            <CookieConsentBanner />
-            <ScrollRestoration
-              getKey={(location) => {
-                const pathsToPreserve = ["/radicals", "/kanji", "/vocabulary", "/grammar", "/reading-practice", "/search"];
-                if (pathsToPreserve.includes(location.pathname)) {
-                  return location.pathname;
-                }
-                return location.key;
-              }}
-            />
-            <Scripts />
+            <WordbookProvider>
+              <div className="brand-accent-strip" aria-hidden="true" />
+              <Header />
+              <main>
+                {children}
+              </main>
+              <Footer />
+              <CookieConsentBanner />
+              <ScrollRestoration
+                getKey={(location) => {
+                  const pathsToPreserve = ["/radicals", "/kanji", "/vocabulary", "/grammar", "/reading-practice", "/search"];
+                  if (pathsToPreserve.includes(location.pathname)) {
+                    return location.pathname;
+                  }
+                  return location.key;
+                }}
+              />
+              <Scripts />
+            </WordbookProvider>
           </BookmarksProvider>
         </AppSettingsProvider>
       </body>

@@ -106,7 +106,7 @@ export function CookiePolicyModal({ isOpen, onClose }: CookiePolicyModalProps) {
             <div className="cookie-category-info">
               <span className="cookie-category-title">Functional Cookies</span>
               <p className="cookie-category-desc">
-                These cookies allow the site to remember your choices (such as storing your WaniKani API token locally in browser cookies when database storage is disabled, and UI theme preferences).
+                These cookies remember your UI theme and optional local study sync preferences when account sync storage is disabled.
               </p>
             </div>
             <ToggleSwitch
